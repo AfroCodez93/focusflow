@@ -17,4 +17,18 @@ class JournalRepository {
 
     return row?['highlight'] as String?;
   }
+
+  Future<void> createEntry({
+    required String userId,
+    required String highlight,
+    String? body,
+    String? focusArea,
+  }) async {
+    await _client.from('journal_entries').insert({
+      'user_id': userId,
+      'highlight': highlight,
+      if (body != null && body.isNotEmpty) 'body': body,
+      if (focusArea != null) 'focus_area': focusArea,
+    });
+  }
 }

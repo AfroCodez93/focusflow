@@ -4,6 +4,7 @@ import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/onboarding_screen.dart';
 import '../../features/auth/presentation/signup_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
+import '../../features/journal/presentation/journal_entry_screen.dart';
 import '../../features/splash/presentation/splash_screen.dart';
 
 final appRouter = GoRouter(
@@ -17,5 +18,9 @@ final appRouter = GoRouter(
       builder: (context, state) => const OnboardingScreen(),
     ),
     GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
+    GoRoute(
+      path: '/journal/new',
+      builder: (context, state) => const JournalEntryScreen(),
+    ),
   ],
 );

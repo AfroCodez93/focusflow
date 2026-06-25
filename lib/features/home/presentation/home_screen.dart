@@ -28,6 +28,14 @@ class HomeScreen extends ConsumerWidget {
           ),
         ],
       ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () async {
+          final created = await context.push<bool>('/journal/new');
+          if (created == true) ref.invalidate(latestHighlightProvider);
+        },
+        icon: const Icon(Icons.edit_note),
+        label: const Text('New entry'),
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
