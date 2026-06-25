@@ -1,0 +1,14 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/supabase/supabase_client_provider.dart';
+import '../data/journal_repository.dart';
+
+final journalRepositoryProvider = Provider<JournalRepository>((ref) {
+  return JournalRepository(ref.watch(supabaseClientProvider));
+});
+
+final latestHighlightProvider = FutureProvider<String?>((ref) {
+  final userId = ref.watch(supabaseClientProvider).auth.currentUser?.id;
+  if (userId == null) return Future.value(null);
+  return ref.watch(journalRepositoryProvider).fetchLatestHighlight(userId);
+});
