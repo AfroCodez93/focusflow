@@ -19,6 +19,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   }
 
   Future<void> _resolveDestination() async {
+    if (!mounted) return;
     final client = ref.read(supabaseClientProvider);
     final session = client.auth.currentSession;
 

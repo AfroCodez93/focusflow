@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../features/auth/presentation/login_screen.dart';
+import '../../features/auth/providers/auth_providers.dart';
 import '../../features/auth/presentation/onboarding_screen.dart';
 import '../../features/auth/presentation/signup_screen.dart';
-import '../../features/auth/providers/auth_providers.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/journal/presentation/journal_entry_screen.dart';
 import '../../features/splash/presentation/splash_screen.dart';
@@ -30,7 +31,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     initialLocation: '/splash',
     refreshListenable: notifier,
     redirect: (context, state) {
-      final session = ref.read(authRepositoryProvider).currentSession;
+      final session = Supabase.instance.client.auth.currentSession;
       if (_publicRoutes.contains(state.matchedLocation)) return null;
       if (session == null) return '/login';
       return null;
