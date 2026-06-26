@@ -27,17 +27,22 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       return;
     }
 
-    final userRow = await client
-        .from('users')
-        .select('has_completed_onboarding')
-        .eq('id', session.user.id)
-        .maybeSingle();
+    try {
+      final userRow = await client
+          .from('users')
+          .select('has_completed_onboarding')
+          .eq('id', session.user.id)
+          .maybeSingle();
 
-    final hasCompletedOnboarding =
-        userRow?['has_completed_onboarding'] as bool? ?? false;
+      final hasCompletedOnboarding =
+          userRow?['has_completed_onboarding'] as bool? ?? false;
 
-    if (!mounted) return;
-    context.go(hasCompletedOnboarding ? '/home' : '/onboarding');
+      if (!mounted) return;
+      context.go(hasCompletedOnboarding ? '/home' : '/onboarding');
+    } catch (e, st) {
+      debugPrint('SplashScreen resolve failed: $e\n$st');
+      if (mounted) context.go('/login');
+    }
   }
 
   @override

@@ -11,16 +11,16 @@ Future<void> main() async {
   runApp(const ProviderScope(child: FocusFlowApp()));
 }
 
-class FocusFlowApp extends StatelessWidget {
+class FocusFlowApp extends ConsumerWidget {
   const FocusFlowApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
       title: 'FocusFlow',
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      routerConfig: appRouter,
+      routerConfig: ref.watch(appRouterProvider),
     );
   }
 }
