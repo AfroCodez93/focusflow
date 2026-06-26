@@ -20,12 +20,12 @@ class UserRepository {
     required String biggestChallenge,
     required String reminderTime,
   }) {
-    return _client.from('users').update({
-      'name': name,
-      'focus_areas': focusAreas,
-      'biggest_challenge': biggestChallenge,
-      'reminder_time': reminderTime,
-      'has_completed_onboarding': true,
-    }).eq('id', userId);
+    return _client.rpc('complete_onboarding', params: {
+      'p_user_id': userId,
+      'p_name': name,
+      'p_focus_areas': focusAreas,
+      'p_biggest_challenge': biggestChallenge,
+      'p_reminder_time': reminderTime,
+    });
   }
 }
