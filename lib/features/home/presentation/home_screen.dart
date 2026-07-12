@@ -19,6 +19,11 @@ class HomeScreen extends ConsumerWidget {
         title: const Text('FocusFlow'),
         actions: [
           IconButton(
+            icon: const Icon(Icons.history),
+            tooltip: 'Journal history',
+            onPressed: () => context.push('/journal'),
+          ),
+          IconButton(
             icon: const Icon(Icons.logout),
             tooltip: 'Sign out',
             onPressed: () async {
@@ -31,7 +36,10 @@ class HomeScreen extends ConsumerWidget {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () async {
           final created = await context.push<bool>('/journal/new');
-          if (created == true) ref.invalidate(latestHighlightProvider);
+          if (created == true) {
+            ref.invalidate(latestHighlightProvider);
+            ref.invalidate(journalEntriesProvider);
+          }
         },
         icon: const Icon(Icons.edit_note),
         label: const Text('New entry'),

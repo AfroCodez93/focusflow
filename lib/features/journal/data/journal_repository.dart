@@ -1,5 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'journal_entry_model.dart';
+
 class JournalRepository {
   JournalRepository(this._client);
 
@@ -18,6 +20,16 @@ class JournalRepository {
     return row?['highlight'] as String?;
   }
 
+  Future<List<JournalEntry>> fetchEntries(String userId) async {
+    final rows = await _client
+        .from('journal_entries')
+        .select()
+        .eq('user_id', userId)
+        .order('created_at', ascending: false);
+
+    return rows.map(JournalEntry.fromJson).toList();
+  }
+
   Future<void> createEntry({
     required String userId,
     required String highlight,
@@ -28,7 +40,7 @@ class JournalRepository {
       'user_id': userId,
       'highlight': highlight,
       if (body != null && body.isNotEmpty) 'body': body,
-      if (focusArea != null) 'focus_area': focusArea,
+      'focus_area': ?focusArea,
     });
   }
 }

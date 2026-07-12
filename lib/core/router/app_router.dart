@@ -9,6 +9,7 @@ import '../../features/auth/presentation/onboarding_screen.dart';
 import '../../features/auth/presentation/signup_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/journal/presentation/journal_entry_screen.dart';
+import '../../features/journal/presentation/journal_history_screen.dart';
 import '../../features/splash/presentation/splash_screen.dart';
 
 class _RouterNotifier extends ChangeNotifier {
@@ -60,6 +61,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/journal/new',
         builder: (context, state) => const JournalEntryScreen(),
+      ),
+      GoRoute(
+        path: '/journal',
+        builder: (context, state) => const JournalHistoryScreen(),
       ),
     ],
   );
