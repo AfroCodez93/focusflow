@@ -19,16 +19,11 @@ class AuthRepository {
   Future<AuthResponse> signUpWithEmail({
     required String email,
     required String password,
-  }) async {
-    final response =
-        await _client.auth.signUp(email: email, password: password);
-
-    final user = response.user;
-    if (user != null) {
-      await _client.from('users').insert({'id': user.id});
-    }
-
-    return response;
+  }) {
+    // The public.users row is created by the on_auth_user_created DB trigger
+    // (supabase/migrations/0003), which works even when email confirmation
+    // leaves this client without a session.
+    return _client.auth.signUp(email: email, password: password);
   }
 
   Future<void> signOut() => _client.auth.signOut();
