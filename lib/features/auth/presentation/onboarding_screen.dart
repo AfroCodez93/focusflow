@@ -56,7 +56,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     });
 
     try {
-      await ref.read(userRepositoryProvider).completeOnboarding(
+      await ref
+          .read(userRepositoryProvider)
+          .completeOnboarding(
             userId: userId,
             name: _nameController.text.trim(),
             focusAreas: _focusAreasController.text.trim(),
@@ -124,7 +126,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   const SizedBox(height: 12),
                   Text(
                     _errorMessage!,
-                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                 ],

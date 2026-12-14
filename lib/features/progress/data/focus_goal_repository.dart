@@ -12,7 +12,8 @@ class FocusGoalRepository {
         .select('focus_area, weekly_target')
         .eq('user_id', userId);
     return {
-      for (final r in rows) r['focus_area'] as String: r['weekly_target'] as int,
+      for (final r in rows)
+        r['focus_area'] as String: r['weekly_target'] as int,
     };
   }
 
@@ -25,6 +26,7 @@ class FocusGoalRepository {
       'user_id': userId,
       'focus_area': focusArea,
       'weekly_target': weeklyTarget,
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
     });
   }
 

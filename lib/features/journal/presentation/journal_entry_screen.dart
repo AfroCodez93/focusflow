@@ -37,7 +37,9 @@ class _JournalEntryScreenState extends ConsumerState<JournalEntryScreen> {
     setState(() => _isLoading = true);
 
     try {
-      await ref.read(journalRepositoryProvider).createEntry(
+      await ref
+          .read(journalRepositoryProvider)
+          .createEntry(
             userId: userId,
             highlight: _highlightController.text.trim(),
             body: _bodyController.text.trim(),
@@ -46,9 +48,9 @@ class _JournalEntryScreenState extends ConsumerState<JournalEntryScreen> {
       if (mounted) context.pop(true);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to save: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Failed to save: $e')));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -93,8 +95,9 @@ class _JournalEntryScreenState extends ConsumerState<JournalEntryScreen> {
                   ),
                   maxLines: 3,
                   textInputAction: TextInputAction.next,
-                  validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? 'Add a highlight' : null,
+                  validator: (v) => (v == null || v.trim().isEmpty)
+                      ? 'Add a highlight'
+                      : null,
                 ),
                 const SizedBox(height: 20),
                 TextFormField(

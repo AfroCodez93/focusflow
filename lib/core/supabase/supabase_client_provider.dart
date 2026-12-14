@@ -11,10 +11,7 @@ Future<void> initSupabase() async {
     'Run with --dart-define-from-file=env.json',
   );
 
-  await Supabase.initialize(
-    url: supabaseUrl,
-    publishableKey: supabaseAnonKey,
-  );
+  await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseAnonKey);
 }
 
 final supabaseClientProvider = Provider<SupabaseClient>((ref) {

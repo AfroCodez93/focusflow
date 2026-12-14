@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/supabase/supabase_client_provider.dart';
+import '../../../core/supabase/current_user_id_provider.dart';
+import '../../journal/providers/journal_providers.dart';
+import '../../profile/providers/user_providers.dart';
 import '../domain/streak_calculator.dart';
 import '../domain/weekly_progress.dart';
 import '../providers/progress_providers.dart';
@@ -18,8 +20,12 @@ class StreakCard extends ConsumerWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: streakAsync.when(
+          skipLoadingOnReload: true,
           loading: () => const Text('Loading streak...'),
-          error: (_, _) => const Text('Could not load streak'),
+          error: (_, _) => _RetryRow(
+            message: 'Could not load streak',
+            onRetry: () => ref.invalidate(journalEntriesProvider),
+          ),
           data: (StreakResult s) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -27,10 +33,7 @@ class StreakCard extends ConsumerWidget {
                 children: [
                   const Icon(Icons.local_fire_department, color: Colors.orange),
                   const SizedBox(width: 12),
-                  Text(
-                    '${s.current} day streak',
-                    style: textTheme.titleLarge,
-                  ),
+                  Text('${s.current} day streak', style: textTheme.titleLarge),
                 ],
               ),
               const SizedBox(height: 8),
@@ -43,8 +46,9 @@ class StreakCard extends ConsumerWidget {
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(
                     'Log today to keep your streak going.',
-                    style: textTheme.bodyMedium
-                        ?.copyWith(color: Theme.of(context).colorScheme.primary),
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
                   ),
                 ),
             ],
@@ -68,16 +72,24 @@ class WeeklyGoalsSection extends ConsumerWidget {
         Text('This week', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 8),
         progressAsync.when(
+          skipLoadingOnReload: true,
           loading: () => const Center(
             child: Padding(
               padding: EdgeInsets.all(24),
               child: CircularProgressIndicator(),
             ),
           ),
-          error: (_, _) => const Card(
+          error: (_, _) => Card(
             child: Padding(
-              padding: EdgeInsets.all(20),
-              child: Text('Could not load weekly goals.'),
+              padding: const EdgeInsets.all(20),
+              child: _RetryRow(
+                message: 'Could not load weekly goals.',
+                onRetry: () {
+                  ref.invalidate(journalEntriesProvider);
+                  ref.invalidate(currentUserProvider);
+                  ref.invalidate(focusTargetsProvider);
+                },
+              ),
             ),
           ),
           data: (items) => items.isEmpty
@@ -168,7 +180,7 @@ class _GoalTile extends ConsumerWidget {
     );
     if (picked == null || picked == progress.weeklyTarget) return;
 
-    final userId = ref.read(supabaseClientProvider).auth.currentUser?.id;
+    final userId = ref.read(currentUserIdProvider);
     if (userId == null) return;
     final repo = ref.read(focusGoalRepositoryProvider);
     try {
@@ -184,10 +196,27 @@ class _GoalTile extends ConsumerWidget {
       ref.invalidate(focusTargetsProvider);
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not save goal: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Could not save goal: $e')));
       }
     }
+  }
+}
+
+class _RetryRow extends StatelessWidget {
+  const _RetryRow({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(child: Text(message)),
+        TextButton(onPressed: onRetry, child: const Text('Retry')),
+      ],
+    );
   }
 }

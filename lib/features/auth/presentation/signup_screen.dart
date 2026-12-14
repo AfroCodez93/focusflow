@@ -38,11 +38,12 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     });
 
     try {
-      final response =
-          await ref.read(authRepositoryProvider).signUpWithEmail(
-                email: _emailController.text.trim(),
-                password: _passwordController.text,
-              );
+      final response = await ref
+          .read(authRepositoryProvider)
+          .signUpWithEmail(
+            email: _emailController.text.trim(),
+            password: _passwordController.text,
+          );
 
       if (!mounted) return;
 
@@ -85,8 +86,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                     decoration: const InputDecoration(labelText: 'Email'),
                     validator: (value) =>
                         (value == null || !value.contains('@'))
-                            ? 'Enter a valid email'
-                            : null,
+                        ? 'Enter a valid email'
+                        : null,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(

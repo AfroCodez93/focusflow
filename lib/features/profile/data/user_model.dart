@@ -42,7 +42,8 @@ class AppUser {
       role: json['role'] as String?,
       reminderTime: json['reminder_time'] as String?,
       streakCount: json['streak_count'] as int? ?? 0,
-      hasCompletedOnboarding: json['has_completed_onboarding'] as bool? ?? false,
+      hasCompletedOnboarding:
+          json['has_completed_onboarding'] as bool? ?? false,
       notificationsEnabled: json['notifications_enabled'] as bool? ?? false,
       lastNotifDate: json['last_notif_date'] == null
           ? null

@@ -88,7 +88,8 @@ class _HighlightCard extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Text(
-          highlight ?? 'No highlight pinned yet. Write a journal entry to pin one.',
+          highlight ??
+              'No highlight pinned yet. Write a journal entry to pin one.',
           style: Theme.of(context).textTheme.bodyLarge,
         ),
       ),

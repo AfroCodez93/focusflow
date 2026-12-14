@@ -4,8 +4,9 @@
 /// - A missed day is covered by a freeze if the calendar month of that day
 ///   still has freezes left ([freezesPerMonth]); freezes are applied
 ///   automatically. Frozen days keep the streak alive but do not add to it.
-/// - Freezes only count as used when they actually bridge to an earlier
-///   entry day, so a gap that ends the streak does not burn freezes.
+/// - A gap is frozen only if it can be covered entirely; a gap too long to
+///   cover resets the streak and uses no freezes. Freezes used by earlier,
+///   since-broken streaks still count toward that month's limit.
 class StreakResult {
   const StreakResult({
     required this.current,
@@ -27,43 +28,79 @@ StreakResult calculateStreak({
   required DateTime today,
   required int freezesPerMonth,
 }) {
-  final days = entryDates.map(dateOnly).toSet();
   final todayDate = dateOnly(today);
-  final loggedToday = days.contains(todayDate);
+  // Entries dated after today (clock skew) are ignored.
+  final days =
+      entryDates
+          .map(dateOnly)
+          .where((d) => !d.isAfter(todayDate))
+          .toSet()
+          .toList()
+        ..sort();
+  final loggedToday = days.isNotEmpty && days.last == todayDate;
 
-  final committed = <DateTime>[];
-  final pending = <DateTime>[];
-  var count = 0;
+  // Freezes used per calendar month across the whole history.
+  final used = <(int, int), int>{};
+  var streak = 0;
+  var frozen = <DateTime>[];
 
-  if (days.isNotEmpty) {
-    final earliest = days.reduce((a, b) => a.isBefore(b) ? a : b);
-    var cursor = loggedToday
-        ? todayDate
-        : DateTime(todayDate.year, todayDate.month, todayDate.day - 1);
+  // Missed days strictly between [from] and [to].
+  List<DateTime> gapBetween(DateTime from, DateTime to) => [
+    for (
+      var d = DateTime(from.year, from.month, from.day + 1);
+      d.isBefore(to);
+      d = DateTime(d.year, d.month, d.day + 1)
+    )
+      d,
+  ];
 
-    while (!cursor.isBefore(earliest)) {
-      if (days.contains(cursor)) {
-        count++;
-        committed.addAll(pending);
-        pending.clear();
+  // Uses freezes for the whole gap if every month involved has enough left.
+  bool tryFreeze(List<DateTime> gap) {
+    final need = <(int, int), int>{};
+    for (final d in gap) {
+      need.update((d.year, d.month), (n) => n + 1, ifAbsent: () => 1);
+    }
+    final fits = need.entries.every(
+      (e) => (used[e.key] ?? 0) + e.value <= freezesPerMonth,
+    );
+    if (!fits) return false;
+    need.forEach((k, n) => used[k] = (used[k] ?? 0) + n);
+    return true;
+  }
+
+  DateTime? prev;
+  for (final day in days) {
+    if (prev == null) {
+      streak = 1;
+    } else {
+      final gap = gapBetween(prev, day);
+      if (gap.isEmpty || tryFreeze(gap)) {
+        streak++;
+        frozen.addAll(gap);
       } else {
-        final usedInMonth = [...committed, ...pending]
-            .where((d) => d.year == cursor.year && d.month == cursor.month)
-            .length;
-        if (usedInMonth >= freezesPerMonth) break;
-        pending.add(cursor);
+        streak = 1;
+        frozen = [];
       }
-      cursor = DateTime(cursor.year, cursor.month, cursor.day - 1);
+    }
+    prev = day;
+  }
+
+  // Open end: days missed between the last entry and today. Today itself
+  // is still open, so only up to yesterday needs covering.
+  if (prev != null && !loggedToday) {
+    final gap = gapBetween(prev, todayDate);
+    if (gap.isEmpty || tryFreeze(gap)) {
+      frozen.addAll(gap);
+    } else {
+      streak = 0;
+      frozen = [];
     }
   }
 
-  final usedThisMonth = committed
-      .where((d) => d.year == todayDate.year && d.month == todayDate.month)
-      .length;
-
+  final usedThisMonth = used[(todayDate.year, todayDate.month)] ?? 0;
   return StreakResult(
-    current: count,
-    frozenDays: committed,
+    current: streak,
+    frozenDays: frozen,
     freezesLeftThisMonth: freezesPerMonth - usedThisMonth,
     loggedToday: loggedToday,
   );
