@@ -4,14 +4,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../auth/providers/auth_providers.dart';
 import '../../journal/providers/journal_providers.dart';
-import '../../profile/providers/user_providers.dart';
+import '../../progress/presentation/progress_widgets.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final userAsync = ref.watch(currentUserProvider);
     final highlightAsync = ref.watch(latestHighlightProvider);
 
     return Scaffold(
@@ -50,11 +49,7 @@ class HomeScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              userAsync.when(
-                data: (user) => _StreakBadge(streakCount: user?.streakCount ?? 0),
-                loading: () => const _StreakBadge(streakCount: 0, isLoading: true),
-                error: (_, _) => const _StreakBadge(streakCount: 0),
-              ),
+              const StreakCard(),
               const SizedBox(height: 20),
               Text(
                 'Your highlight',
@@ -71,34 +66,11 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 error: (_, _) => const _HighlightCard(highlight: null),
               ),
+              const SizedBox(height: 24),
+              const WeeklyGoalsSection(),
+              const SizedBox(height: 80),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _StreakBadge extends StatelessWidget {
-  const _StreakBadge({required this.streakCount, this.isLoading = false});
-
-  final int streakCount;
-  final bool isLoading;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(
-          children: [
-            const Icon(Icons.local_fire_department, color: Colors.orange),
-            const SizedBox(width: 12),
-            Text(
-              isLoading ? 'Loading streak...' : '$streakCount day streak',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-          ],
         ),
       ),
     );

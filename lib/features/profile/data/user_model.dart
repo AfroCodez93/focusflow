@@ -27,6 +27,13 @@ class AppUser {
   final String? focusAreas;
   final String? biggestChallenge;
 
+  /// Focus areas from onboarding, parsed from the comma-separated column.
+  List<String> get focusAreaList => (focusAreas ?? '')
+      .split(',')
+      .map((s) => s.trim())
+      .where((s) => s.isNotEmpty)
+      .toList();
+
   factory AppUser.fromJson(Map<String, dynamic> json) {
     return AppUser(
       id: json['id'] as String,

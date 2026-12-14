@@ -58,11 +58,7 @@ class _JournalEntryScreenState extends ConsumerState<JournalEntryScreen> {
   @override
   Widget build(BuildContext context) {
     final userAsync = ref.watch(currentUserProvider);
-    final focusAreas = userAsync.valueOrNull?.focusAreas
-        ?.split(',')
-        .map((s) => s.trim())
-        .where((s) => s.isNotEmpty)
-        .toList();
+    final focusAreas = userAsync.valueOrNull?.focusAreaList;
 
     return Scaffold(
       appBar: AppBar(
